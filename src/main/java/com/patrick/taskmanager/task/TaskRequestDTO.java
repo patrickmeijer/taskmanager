@@ -16,7 +16,7 @@ record TaskRequestDTO(
     @NotNull(message = "Priority is mandatory")
     TaskPriority priority,
 
-    @FutureOrPresent(message = "Deadline must be in the future")
+    @FutureOrPresent(message = "Planned date must be in the future")
     LocalDate plannedAt,
 
     @FutureOrPresent(message = "Deadline must be in the future")
