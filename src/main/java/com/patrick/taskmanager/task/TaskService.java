@@ -71,11 +71,11 @@ class TaskService {
         Task existingTask = findTaskByIdOrThrow(taskId);
         validateOwnership(existingTask, currentUsername);
 
-        existingTask.setTitle(request.getTitle());
-        existingTask.setDescription(request.getDescription());
-        existingTask.setPriority(request.getPriority());
-        existingTask.setPlannedAt(request.getPlannedAt());
-        existingTask.setDeadline(request.getDeadline());
+        existingTask.setTitle(request.title());
+        existingTask.setDescription(request.description());
+        existingTask.setPriority(request.priority());
+        existingTask.setPlannedAt(request.plannedAt());
+        existingTask.setDeadline(request.deadline());
 
         validateTask(existingTask);
         Task updatedTask = taskRepository.save(existingTask);

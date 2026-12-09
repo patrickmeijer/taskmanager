@@ -67,23 +67,9 @@ class TaskServiceTest {
 
         testTask.setUser(testUser);
 
-        testRequest = new TaskRequestDTO();
-        testRequest.setTitle("Portfolio Project");
-        testRequest.setDescription("Testing the portfolio project");
-        testRequest.setPriority(TaskPriority.HIGH);
-        testRequest.setPlannedAt(LocalDate.of(2026, 3, 20));
-        testRequest.setDeadline(LocalDate.of(2026, 3, 25));
+        testRequest = new TaskRequestDTO("Portfolio Project", "Testing the portfolio project", TaskPriority.HIGH, LocalDate.of(2026, 3, 20), LocalDate.of(2026, 3, 25), null);
 
-        testResponse = new TaskResponseDTO();
-        testResponse.setId(1L);
-        testResponse.setTitle("Portfolio Project");
-        testResponse.setDescription("Testing the portfolio project");
-        testResponse.setStatus(TaskStatus.OPEN);
-        testResponse.setPriority(TaskPriority.HIGH);
-        testResponse.setPlannedAt(LocalDate.of(2026, 3, 20));
-        testResponse.setDeadline(LocalDate.of(2026, 3, 25));
-        testResponse.setStartTime(LocalDateTime.of(2026, 3, 20, 9, 0));
-        testResponse.setEndTime(LocalDateTime.of(2026, 3, 20, 11, 30));
+        testResponse = new TaskResponseDTO(1L, "Portfolio Project", "Testing the portfolio project", TaskStatus.OPEN, TaskPriority.HIGH, LocalDate.of(2026, 3, 20), LocalDate.of(2026, 3, 25), LocalDateTime.of(2026, 3, 20, 9, 0), LocalDateTime.of(2026, 3, 20, 11, 30), null, null, null);
     }
 
     @AfterEach
@@ -107,7 +93,7 @@ class TaskServiceTest {
         Page<TaskResponseDTO> result = taskService.searchTasks(TaskStatus.OPEN, TaskPriority.HIGH, "Portfolio Project", pageable);
 
         assertEquals(1, result.getTotalElements());
-        assertEquals("Portfolio Project", result.getContent().get(0).getTitle());
+        assertEquals("Portfolio Project", result.getContent().get(0).title());
         verify(taskRepository, times(1)).findAllByFilters("testuser", TaskStatus.OPEN, TaskPriority.HIGH, "Portfolio Project", pageable);
         verify(taskMapper, times(1)).toResponseDTO(testTask);
     }
@@ -216,7 +202,7 @@ class TaskServiceTest {
         TaskResponseDTO result = taskService.getTaskById(taskId);
 
         assertNotNull(result);
-        assertEquals("Portfolio Project", result.getTitle());
+        assertEquals("Portfolio Project", result.title());
         verify(taskRepository, times(1)).findById(taskId);
         verify(taskMapper, times(1)).toResponseDTO(testTask);
     }
@@ -243,7 +229,7 @@ class TaskServiceTest {
         TaskResponseDTO result = taskService.save(testRequest);
 
         assertNotNull(result);
-        assertEquals("Portfolio Project", result.getTitle());
+        assertEquals("Portfolio Project", result.title());
         verify(taskRepository, times(1)).save(testTask);
         verify(taskMapper, times(1)).toResponseDTO(testTask);
     }
@@ -285,12 +271,7 @@ class TaskServiceTest {
     @Test
     void whenIdExistsAndDataIsValid_thenTaskIsUpdated() {
         Long taskId = 1L;
-        TaskRequestDTO updateRequest = new TaskRequestDTO();
-        updateRequest.setTitle("Updated Title");
-        updateRequest.setDescription("Updated Description");
-        updateRequest.setPriority(TaskPriority.HIGH);
-        updateRequest.setPlannedAt(LocalDate.of(2026, 3, 20));
-        updateRequest.setDeadline(LocalDate.of(2026, 3, 25));
+        TaskRequestDTO updateRequest = new TaskRequestDTO("Updated Title", "Updated Description", TaskPriority.HIGH, LocalDate.of(2026, 3, 20), LocalDate.of(2026, 3, 25), null);
 
         when(taskRepository.findById(taskId)).thenReturn(Optional.of(testTask));
         when(taskRepository.save(testTask)).thenReturn(testTask);

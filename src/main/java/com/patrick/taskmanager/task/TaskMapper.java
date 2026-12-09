@@ -6,36 +6,39 @@ import org.springframework.stereotype.Component;
 class TaskMapper {
 
     public TaskResponseDTO toResponseDTO(Task task) {
-        if (task == null) return null;
-
-        TaskResponseDTO dto = new TaskResponseDTO();
-        dto.setId(task.getId());
-        dto.setTitle(task.getTitle());
-        dto.setDescription(task.getDescription());
-        dto.setStatus(task.getStatus());
-        dto.setPriority(task.getPriority());
-        dto.setPlannedAt(task.getPlannedAt());
-        dto.setDeadline(task.getDeadline());
-        dto.setStartTime(task.getStartTime());
-        dto.setEndTime(task.getEndTime());
-        dto.setCreatedAt(task.getCreatedAt());
-        dto.setUpdatedAt(task.getUpdatedAt());
-        if (task.getUser() != null) {
-            dto.setUserId(task.getUser().getId());
+        if (task == null) {
+            return null;
         }
 
-        return dto;
+        Long userId = task.getUser() != null ? task.getUser().getId() : null;
+
+        return new TaskResponseDTO(
+                task.getId(),
+                task.getTitle(),
+                task.getDescription(),
+                task.getStatus(),
+                task.getPriority(),
+                task.getPlannedAt(),
+                task.getDeadline(),
+                task.getStartTime(),
+                task.getEndTime(),
+                task.getCreatedAt(),
+                task.getUpdatedAt(),
+                userId
+        );
     }
 
     public Task toEntity(TaskRequestDTO dto) {
-        if (dto == null) return null;
+        if (dto == null) {
+            return null;
+        }
 
         Task task = new Task();
-        task.setTitle(dto.getTitle());
-        task.setDescription(dto.getDescription());
-        task.setPriority(dto.getPriority());
-        task.setPlannedAt(dto.getPlannedAt());
-        task.setDeadline(dto.getDeadline());
+        task.setTitle(dto.title());
+        task.setDescription(dto.description());
+        task.setPriority(dto.priority());
+        task.setPlannedAt(dto.plannedAt());
+        task.setDeadline(dto.deadline());
         task.setUser(null);
 
         return task;
