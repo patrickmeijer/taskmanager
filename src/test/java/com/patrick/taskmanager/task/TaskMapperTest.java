@@ -31,12 +31,7 @@ class TaskMapperTest {
         testTask.setEndTime(LocalDateTime.of(2026, 3, 20, 11, 30));
         testTask.setCreatedAt(LocalDateTime.of(2026, 3, 20, 8, 0));
 
-        testRequest = new TaskRequestDTO();
-        testRequest.setTitle("Portfolio Project");
-        testRequest.setDescription("Testing the portfolio project");
-        testRequest.setPriority(TaskPriority.HIGH);
-        testRequest.setPlannedAt(LocalDate.of(2026, 3, 20));
-        testRequest.setDeadline(LocalDate.of(2026, 3, 25));
+        testRequest = new TaskRequestDTO("Portfolio Project", "Testing the portfolio project", TaskPriority.HIGH, LocalDate.of(2026, 3, 20), LocalDate.of(2026, 3, 25), null);
     }
 
     // -------------------------
@@ -48,16 +43,16 @@ class TaskMapperTest {
         TaskResponseDTO result = taskMapper.toResponseDTO(testTask);
 
         assertNotNull(result);
-        assertEquals(testTask.getId(), result.getId());
-        assertEquals(testTask.getTitle(), result.getTitle());
-        assertEquals(testTask.getDescription(), result.getDescription());
-        assertEquals(testTask.getStatus(), result.getStatus());
-        assertEquals(testTask.getPriority(), result.getPriority());
-        assertEquals(testTask.getPlannedAt(), result.getPlannedAt());
-        assertEquals(testTask.getDeadline(), result.getDeadline());
-        assertEquals(testTask.getStartTime(), result.getStartTime());
-        assertEquals(testTask.getEndTime(), result.getEndTime());
-        assertEquals(testTask.getCreatedAt(), result.getCreatedAt());
+        assertEquals(testTask.getId(), result.id());
+        assertEquals(testTask.getTitle(), result.title());
+        assertEquals(testTask.getDescription(), result.description());
+        assertEquals(testTask.getStatus(), result.status());
+        assertEquals(testTask.getPriority(), result.priority());
+        assertEquals(testTask.getPlannedAt(), result.plannedAt());
+        assertEquals(testTask.getDeadline(), result.deadline());
+        assertEquals(testTask.getStartTime(), result.startTime());
+        assertEquals(testTask.getEndTime(), result.endTime());
+        assertEquals(testTask.getCreatedAt(), result.createdAt());
     }
 
     @Test
@@ -74,11 +69,11 @@ class TaskMapperTest {
         Task result = taskMapper.toEntity(testRequest);
 
         assertNotNull(result);
-        assertEquals(testRequest.getTitle(), result.getTitle());
-        assertEquals(testRequest.getDescription(), result.getDescription());
-        assertEquals(testRequest.getPriority(), result.getPriority());
-        assertEquals(testRequest.getPlannedAt(), result.getPlannedAt());
-        assertEquals(testRequest.getDeadline(), result.getDeadline());
+        assertEquals(testRequest.title(), result.getTitle());
+        assertEquals(testRequest.description(), result.getDescription());
+        assertEquals(testRequest.priority(), result.getPriority());
+        assertEquals(testRequest.plannedAt(), result.getPlannedAt());
+        assertEquals(testRequest.deadline(), result.getDeadline());
     }
 
     @Test

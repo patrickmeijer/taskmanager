@@ -15,40 +15,33 @@ public class Task {
     private Long id;
 
     @NotBlank(message = "Title is mandatory")
-    @Column(name = "title", nullable = false)
+    @Column(nullable = false)
     private String title;
 
-    @Column(name = "description")
     private String description;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
+    @Column(nullable = false)
     private TaskStatus status = TaskStatus.OPEN;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "priority", nullable = false)
+    @Column(nullable = false)
     private TaskPriority priority = TaskPriority.MEDIUM;
 
-    @Column(name = "planned_at")
     private LocalDate plannedAt;
 
-    @Column(name = "deadline")
     private LocalDate deadline;
 
-    @Column(name = "start_time")
     private LocalDateTime startTime;
 
-    @Column(name = "end_time")
     private LocalDateTime endTime;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
     @Version
-    @Column(name = "version")
     private Long version;
 
     @ManyToOne(fetch = FetchType.LAZY)

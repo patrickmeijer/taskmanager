@@ -73,10 +73,7 @@ public class TaskControllerIT {
     @Test
     @WithMockUser(username = "testuser")
     void createTask_ShouldReturnCreatedTask() throws Exception {
-        TaskRequestDTO request = new TaskRequestDTO();
-        request.setTitle("Write documentation");
-        request.setDescription("This is a description");
-        request.setPriority(TaskPriority.MEDIUM);
+        TaskRequestDTO request = new TaskRequestDTO("Write documentation", "This is a description", TaskPriority.MEDIUM, null, null, null);
 
         mockMvc.perform(post("/api/tasks")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -91,12 +88,7 @@ public class TaskControllerIT {
     @Test
     @WithMockUser(username = "testuser")
     void createTask_WhenDeadlineBeforePlannedAt_thenReturnBadRequest() throws Exception {
-        TaskRequestDTO request = new TaskRequestDTO();
-        request.setTitle("Invalid task");
-        request.setDescription("This is a description");
-        request.setPriority(TaskPriority.MEDIUM);
-        request.setPlannedAt(LocalDate.of(2026, 7, 10));
-        request.setDeadline(LocalDate.of(2026, 7, 5));
+        TaskRequestDTO request = new TaskRequestDTO("Invalid task", "This is a description", TaskPriority.MEDIUM, LocalDate.now().plusDays(10), LocalDate.now().plusDays(5), null);
 
         mockMvc.perform(post("/api/tasks")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -142,9 +134,7 @@ public class TaskControllerIT {
         task.setUser(owner);
         task = taskRepository.save(task);
 
-        TaskRequestDTO updateRequest = new TaskRequestDTO();
-        updateRequest.setTitle("New title");
-        updateRequest.setPriority(TaskPriority.LOW);
+        TaskRequestDTO updateRequest = new TaskRequestDTO("New title", null, TaskPriority.LOW, null, null, null);
 
         mockMvc.perform(put("/api/tasks/" + task.getId())
                 .contentType(MediaType.APPLICATION_JSON)
@@ -161,9 +151,7 @@ public class TaskControllerIT {
         task.setUser(owner);
         task = taskRepository.save(task);
 
-        TaskRequestDTO updateRequest = new TaskRequestDTO();
-        updateRequest.setTitle("Hacked title");
-        updateRequest.setPriority(TaskPriority.LOW);
+        TaskRequestDTO updateRequest = new TaskRequestDTO("Hacked title", null, TaskPriority.LOW, null, null, null);
 
         mockMvc.perform(put("/api/tasks/" + task.getId())
                 .contentType(MediaType.APPLICATION_JSON)
