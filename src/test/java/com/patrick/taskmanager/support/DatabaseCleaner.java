@@ -13,6 +13,6 @@ public class DatabaseCleaner {
     }
 
     public void clean() {
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "refresh_tokens", "tasks", "users");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "refresh_tokens", "tasks", "projects", "users");
     }
 }

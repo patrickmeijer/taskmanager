@@ -15,7 +15,7 @@ import java.util.List;
 
 @Component
 @Profile("local")
-@Order(2)
+@Order(3)
 class TaskDataInitializer implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(TaskDataInitializer.class);
     private final TaskRepository taskRepository;
