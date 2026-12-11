@@ -2,7 +2,6 @@ package com.patrick.taskmanager.auth;
 
 import com.patrick.taskmanager.exception.InvalidCredentialsException;
 import com.patrick.taskmanager.exception.InvalidRefreshTokenException;
-import com.patrick.taskmanager.exception.notfound.UserNotFoundException;
 import com.patrick.taskmanager.user.User;
 import com.patrick.taskmanager.user.UserRole;
 import com.patrick.taskmanager.user.UserService;
@@ -22,6 +21,8 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
+
+    private static final String DUMMY_HASH = "dummy-hash";
 
     @Mock
     private UserService userService;
@@ -43,6 +44,8 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
+        when(passwordEncoder.encode(anyString())).thenReturn(DUMMY_HASH);
+
         authService = new AuthService(userService, jwtService, passwordEncoder, refreshTokenService, 3600000L);
 
         authRequest = new AuthRequestDTO("testuser", "password");
@@ -62,7 +65,7 @@ class AuthServiceTest {
         RefreshToken refreshToken = new RefreshToken();
         refreshToken.setToken(dummyRefreshToken);
 
-        when(userService.findUserByUsernameOrThrow(authRequest.username())).thenReturn(testUser);
+        when(userService.findByUsername(authRequest.username())).thenReturn(Optional.of(testUser));
         when(passwordEncoder.matches(authRequest.password(), testUser.getPassword())).thenReturn(true);
         when(jwtService.generateToken(testUser.getUsername(), testUser.getRole())).thenReturn(dummyAccessToken);
         when(refreshTokenService.createRefreshToken(testUser.getId())).thenReturn(refreshToken);
@@ -74,7 +77,7 @@ class AuthServiceTest {
         assertEquals(dummyRefreshToken, response.refreshToken());
         assertEquals(3600L, response.expiresInSeconds());
 
-        verify(userService).findUserByUsernameOrThrow(authRequest.username());
+        verify(userService).findByUsername(authRequest.username());
         verify(passwordEncoder).matches(authRequest.password(), testUser.getPassword());
         verify(jwtService).generateToken(testUser.getUsername(), testUser.getRole());
         verify(refreshTokenService).createRefreshToken(testUser.getId());
@@ -82,7 +85,7 @@ class AuthServiceTest {
 
     @Test
     void whenPasswordIsIncorrect_thenThrowInvalidCredentialsException() {
-        when(userService.findUserByUsernameOrThrow(authRequest.username())).thenReturn(testUser);
+        when(userService.findByUsername(authRequest.username())).thenReturn(Optional.of(testUser));
         when(passwordEncoder.matches(authRequest.password(), testUser.getPassword())).thenReturn(false);
 
         assertThrows(InvalidCredentialsException.class,
@@ -93,16 +96,18 @@ class AuthServiceTest {
     }
 
     @Test
-    void whenUserNotFound_thenThrowUserNotFoundException() {
-        String username = authRequest.username();
-        when(userService.findUserByUsernameOrThrow(username))
-                .thenThrow(new UserNotFoundException(username));
+    void whenUserNotFound_thenThrowInvalidCredentialsExceptionAndStillCheckDummyHash() {
+        when(userService.findByUsername(authRequest.username())).thenReturn(Optional.empty());
+        when(passwordEncoder.matches(authRequest.password(), DUMMY_HASH)).thenReturn(false);
 
-        assertThrows(UserNotFoundException.class,
-            () -> authService.login(authRequest, clientIp),
-            "Should throw UserNotFoundException when user is not found");
+        assertThrows(InvalidCredentialsException.class,
+                () -> authService.login(authRequest, clientIp),
+                "Unknown user should give the same exception as a wrong password");
 
-        verify(passwordEncoder, never()).matches(anyString(), anyString());
+        // protects the timing behaviour: a password check must happen even for unknown users
+        verify(passwordEncoder).matches(authRequest.password(), DUMMY_HASH);
+        verify(jwtService, never()).generateToken(anyString(), any());
+        verify(refreshTokenService, never()).createRefreshToken(anyLong());
     }
 
     @Test
