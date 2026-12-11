@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 class AuthService {
     private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
@@ -19,6 +21,7 @@ class AuthService {
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
+    private final String dummyPasswordHash;
 
     public AuthService(UserService userService,
                        JwtService jwtService,
@@ -30,16 +33,11 @@ class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.refreshTokenService = refreshTokenService;
         this.accessTokenExpirationMs = accessTokenExpirationMs;
+        this.dummyPasswordHash = passwordEncoder.encode("dummy-password-for-timing");
     }
 
     public AuthResponseDTO login(AuthRequestDTO request, String clientIp) {
-        User user = userService.findUserByUsernameOrThrow(request.username());
-
-        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
-            logger.warn("Authentication failed: incorrect password for existing user '{}' from IP {}",
-                    request.username(), clientIp);
-            throw new InvalidCredentialsException();
-        }
+        User user = authenticateUser(request.username(), request.password(), clientIp);
 
         logger.info("Successful login for user {}", request.username());
 
@@ -60,6 +58,21 @@ class AuthService {
                     return buildAuthResponse(newAccessToken, newRefreshToken.getToken());
                 })
                 .orElseThrow(() -> new InvalidRefreshTokenException("Refresh token not found"));
+    }
+
+    private User authenticateUser(String username, String rawPassword, String clientIp) {
+        Optional<User> userOpt =  userService.findByUsername(username);
+
+        String hashToVerify = userOpt.map(User::getPassword).orElse(dummyPasswordHash);
+        boolean passwordMatches = passwordEncoder.matches(rawPassword, hashToVerify);
+
+        if (userOpt.isEmpty() || !passwordMatches) {
+            String reason = userOpt.isEmpty() ? "unknown username" : "incorrect password";
+            logger.warn("Authentication failed ({}) for '{}' from IP {}", reason, username, clientIp);
+            throw new InvalidCredentialsException();
+        }
+
+        return userOpt.orElseThrow();
     }
 
     private AuthResponseDTO buildAuthResponse(String accessToken, String refreshToken) {
