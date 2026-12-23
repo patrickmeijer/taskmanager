@@ -21,23 +21,28 @@ class AuthService {
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
+    private final LoginRateLimiterService loginRateLimiterService;
     private final String dummyPasswordHash;
 
     public AuthService(UserService userService,
                        JwtService jwtService,
                        PasswordEncoder passwordEncoder,
                        RefreshTokenService refreshTokenService,
+                       LoginRateLimiterService loginRateLimiterService,
                        @Value("${app.jwt.access-token-expiration-ms}") long accessTokenExpirationMs) {
         this.userService = userService;
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.refreshTokenService = refreshTokenService;
+        this.loginRateLimiterService = loginRateLimiterService;
         this.accessTokenExpirationMs = accessTokenExpirationMs;
         this.dummyPasswordHash = passwordEncoder.encode("dummy-password-for-timing");
     }
 
     public AuthResponseDTO login(AuthRequestDTO request, String clientIp) {
+        loginRateLimiterService.registerAttempt(clientIp, request.username());
         User user = authenticateUser(request.username(), request.password(), clientIp);
+        loginRateLimiterService.recordSuccess(request.username());
 
         logger.info("Successful login for user {}", request.username());
 
