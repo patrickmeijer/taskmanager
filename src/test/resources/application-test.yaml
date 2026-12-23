@@ -15,3 +15,8 @@ app:
     secret: test-secret-key-only-for-integration-tests-not-for-production
     access-token-expiration-ms: 900000
     refresh-token-expiration-ms: 604800000
+  rate-limit:
+    login:
+      max-attempts-per-user: 5
+      max-attempts-per-ip: 12
+      duration-seconds: 60
